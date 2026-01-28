@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>RainaTest · 企业级智能测试解决方案</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-main: #050816;
+      --bg-elevated: rgba(15, 23, 42, 0.92);
+      --accent: #4adeff;
+      --accent-soft: rgba(74, 222, 255, 0.15);
+      --accent-strong: #38bdf8;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: rgba(148, 163, 184, 0.35);
+      --danger: #fb7185;
+      --success: #22c55e;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --shadow-elevated: 0 24px 60px rgba(15, 23, 42, 0.9);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 10% 0%, #0f172a 0, #020617 40%, #020617 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      background-attachment: fixed;
+    }
+
+    .page-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+      position: relative;
+    }
+
+    /* 背景装饰 */
+    .halo {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.75;
+      mix-blend-mode: screen;
+      z-index: -1;
+    }
+
+    .halo::before,
+    .halo::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(80px);
+      opacity: 0.65;
+    }
+
+    .halo::before {
+      width: 420px;
+      height: 420px;
+      left: -120px;
+      top: -120px;
+      background: radial-gradient(circle at 30% 30%, #4adeff, transparent 70%);
+    }
+
+    .halo::after {
+      width: 520px;
+      height: 520px;
+      right: -200px;
+      bottom: -120px;
+      background: radial-gradient(circle at 70% 70%, #6366f1, transparent 75%);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 40px;
+    }
+
+    .logo-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 40% 60% 45% 55%;
+      background: radial-gradient(circle at 30% 20%, #e0f2fe, #22d3ee 55%, #0f172a 100%);
+      box-shadow:
+        0 0 25px rgba(56, 189, 248, 0.8),
+        0 0 60px rgba(15, 23, 42, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-icon::after {
+      content: "";
+      position: absolute;
+      inset: 25%;
+      border-radius: inherit;
+      background: radial-gradient(circle at 20% 0%, rgba(248, 250, 252, 0.5), transparent 65%);
+      opacity: 0.7;
+    }
+
+    .logo-text-main {
+      font-family: "Segoe UI Semibold", system-ui, sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 18px;
+    }
+
+    .logo-text-sub {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13px;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      position: relative;
+      transition: color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+      background-color: rgba(15, 23, 42, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .nav-cta {
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: var(--text-main);
+      background: radial-gradient(circle at 0 0, rgba(148, 163, 184, 0.4), transparent 60%);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.7);
+    }
+
+    .nav-cta:hover {
+      background: linear-gradient(135deg, rgba(74, 222, 255, 0.15), rgba(15, 23, 42, 0.9));
+      border-color: rgba(74, 222, 255, 0.9);
+      color: #e0faff;
+    }
+
+    /* Hero 区 */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      gap: 32px;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    .hero-kicker {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-strong);
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .hero-kicker span.dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #bbf7d0, #22c55e);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 4vw, 40px);
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+
+    .hero-title span.highlight {
+      background: linear-gradient(120deg, #4adeff, #e5e7eb);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+    }
+
+    .hero-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 460px;
+      margin-bottom: 22px;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-muted);
+    }
+
+    .pill.accent {
+      border-color: rgba(74, 222, 255, 0.8);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--accent);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn-primary,
+    .btn-ghost {
+      font-size: 14px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4adeff, #38bdf8);
+      color: #020617;
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow:
+        0 18px 35px rgba(8, 47, 73, 0.85),
+        0 0 40px rgba(8, 145, 178, 0.7);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 24px 55px rgba(8, 47, 73, 1),
+        0 0 55px rgba(8, 145, 178, 0.85);
+      background: linear-gradient(135deg, #67e8f9, #38bdf8);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-main);
+      border-color: rgba(148, 163, 184, 0.8);
+    }
+
+    .btn-ghost:hover {
+      transform: translateY(-1px);
+      background: radial-gradient(circle at 0 0, rgba(148, 163, 184, 0.3), rgba(15, 23, 42, 0.95));
+      border-color: rgba(74, 222, 255, 0.7);
+      color: var(--accent);
+    }
+
+    .hero-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hero-meta strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .hero-meta span.badge {
+      border-radius: 999px;
+      padding: 3px 8px;
+      background: rgba(21, 128, 61, 0.16);
+      color: #bbf7d0;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* 右侧 “产品卡片 / 仪表盘预览” */
+    .hero-panel {
+      border-radius: 26px;
+      padding: 16px 16px 18px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.96)),
+        radial-gradient(circle at 10% 0%, rgba(74, 222, 255, 0.22), transparent 60%);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      box-shadow: var(--shadow-elevated);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-panel::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background-image: radial-gradient(circle at 0 0, rgba(74, 222, 255, 0.4) 0, transparent 40%),
+        radial-gradient(circle at 100% 100%, rgba(129, 140, 248, 0.4) 0, transparent 45%);
+      opacity: 0.3;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .hero-panel-inner {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 10px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .panel-tabs {
+      display: flex;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .panel-tab {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      color: var(--text-muted);
+    }
+
+    .panel-tab.active {
+      background: linear-gradient(120deg, rgba(74, 222, 255, 0.2), rgba(15, 23, 42, 0.9));
+      color: var(--accent);
+      border-color: rgba(74, 222, 255, 0.8);
+    }
+
+    .panel-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .metric-card {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 18px;
+      padding: 10px 12px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .metric-trend {
+      font-size: 11px;
+      color: var(--success);
+    }
+
+    .metric-trend.danger {
+      color: var(--danger);
+    }
+
+    .mini-chart {
+      margin-top: 8px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(15, 23, 42, 0.9));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mini-chart::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg,
+        transparent 0,
+        rgba(56, 189, 248, 0.3) 40%,
+        rgba(74, 222, 255, 0.5) 80%);
+      clip-path: polygon(0 80%, 10% 60%, 18% 70%, 28% 45%, 38% 55%, 50% 30%, 64% 40%, 75% 20%, 88% 35%, 100% 10%, 100% 100%, 0 100%);
+      opacity: 0.9;
+    }
+
+    .scenario-list {
+      font-size: 11px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .scenario-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 7px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+    }
+
+    .scenario-item span.name {
+      color: var(--text-muted);
+    }
+
+    .scenario-item span.badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.18);
+      color: #bbf7d0;
+    }
+
+    .scenario-item span.badge.red {
+      background: rgba(248, 113, 113, 0.18);
+      color: #fecaca;
+    }
+
+    .panel-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .panel-footer span.tag {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+    }
+
+    .panel-footer span.status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #bbf7d0, #22c55e);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 1);
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    /* 核心价值 / 特性区 */
+    .section {
+      margin-bottom: 40px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 420px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .feature-card {
+      padding: 16px 16px 14px;
+      border-radius: var(--radius-lg);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-subtle);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at 0 0, rgba(74, 222, 255, 0.15), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      pointer-events: none;
+    }
+
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+
+    .feature-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      margin-bottom: 10px;
+      background: radial-gradient(circle at 30% 20%, rgba(248, 250, 252, 0.95), rgba(148, 163, 184, 0.4));
+      color: #020617;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.9);
+    }
+
+    .feature-title {
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .feature-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .feature-meta {
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    /* 客户 / 证言 */
+    .testimonials {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 16px;
+    }
+
+    .quote-card {
+      padding: 16px 16px 14px;
+      border-radius: var(--radius-lg);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quote-mark {
+      font-size: 32px;
+      line-height: 1;
+      color: rgba(148, 163, 184, 0.35);
+      margin-bottom: 6px;
+    }
+
+    .quote-text {
+      font-size: 13px;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .quote-author {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .logo-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-content: flex-start;
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.8);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .logo-pill {
+      border-radius: 999px;
+      padding: 5px 10px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    /* 底部 CTA + 页脚 */
+    .cta-footer {
+      padding: 18px 16px;
+      border-radius: 22px;
+      margin-top: 10px;
+      border: 1px solid rgba(74, 222, 255, 0.65);
+      background: radial-gradient(circle at 0 0, rgba(74, 222, 255, 0.18), rgba(15, 23, 42, 0.98));
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cta-footer-text {
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .cta-footer-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    footer {
+      margin-top: 18px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--accent);
+    }
+
+    /* 响应式 */
+    @media (max-width: 900px) {
+      .hero,
+      .testimonials {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+      }
+
+      nav {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .hero {
+        margin-top: 10px;
+      }
+
+      .grid-3 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .hero-panel {
+        order: -1;
+      }
+
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .cta-footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="halo"></div>
+  <div class="page-shell">
+    <header>
+      <div class="logo-mark">
+        <div class="logo-icon"></div>
+        <div>
+          <div class="logo-text-main">RainaTest</div>
+          <div class="logo-text-sub">INTELLIGENT TESTING STUDIO</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#solutions">解决方案</a>
+        <a href="#features">产品能力</a>
+        <a href="#customers">客户案例</a>
+        <a href="#about">关于我们</a>
+        <a href="#contact" class="nav-cta">预约演示</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div>
+          <div class="hero-kicker">
+            <span class="dot"></span>
+            为企业测试团队而生
+          </div>
+          <h1 class="hero-title">
+            让测试效率 <span class="highlight">提升 3 倍</span>，<br />
+            从一条用例开始。
+          </h1>
+          <p class="hero-subtitle">
+            RainaTest 为中大型企业提供端到端智能测试平台，用更少的人力完成更多版本迭代，
+            将回归测试从“瓶颈”变成“加速器”。
+          </p>
+
+          <div class="hero-pills">
+            <span class="pill accent">· 智能用例生成 ·</span>
+            <span class="pill">覆盖 Web / App / API</span>
+            <span class="pill">与 Jira / 飞书 深度集成</span>
+            <span class="pill">私有化 & 云部署可选</span>
+          </div>
+
+          <div class="hero-actions">
+            <button class="btn-primary">
+              立即预约演示
+              <span>→</span>
+            </button>
+            <button class="btn-ghost">
+              下载产品白皮书
+            </button>
+          </div>
+
+          <div class="hero-meta">
+            <span><strong>48 小时</strong> 内交付首个试点项目</span>
+            <span>·</span>
+            <span><strong>70%+</strong> 回归场景自动化覆盖</span>
+            <span>·</span>
+            <span class="badge">强化安全 · 企业可控</span>
+          </div>
+        </div>
+
+        <!-- 右侧产品预览 Panel -->
+        <aside class="hero-panel">
+          <div class="hero-panel-inner">
+            <div class="panel-header">
+              <div>
+                <div style="font-size:11px;color:#e5e7eb;">RainaTest 控制台 · 夜间模式</div>
+                <div style="font-size:10px;color:var(--text-muted);">
+                  最近一次回归：支付模块 · 132 条场景
+                </div>
+              </div>
+              <div class="panel-tabs">
+                <div class="panel-tab active">实时质量</div>
+                <div class="panel-tab">用例资产</div>
+              </div>
+            </div>
+
+            <div class="panel-main">
+              <div class="metric-card">
+                <div class="metric-label">本次发布 · 质量基线</div>
+                <div class="metric-value">
+                  98.7%
+                  <span class="metric-trend">+ 2.3% 较上个版本</span>
+                </div>
+                <div class="mini-chart"></div>
+              </div>
+
+              <div class="metric-card">
+                <div class="metric-label">自动化执行 · 近 24 小时</div>
+                <div class="metric-value">
+                  3,124
+                  <span class="metric-trend danger">失败 12 · 待分析</span>
+                </div>
+                <div class="scenario-list">
+                  <div class="scenario-item">
+                    <span class="name">登录 & 安全校验</span>
+                    <span class="badge">通过 100%</span>
+                  </div>
+                  <div class="scenario-item">
+                    <span class="name">支付链路 · 全路径</span>
+                    <span class="badge red">3 条异常</span>
+                  </div>
+                  <div class="scenario-item">
+                    <span class="name">核心报表 · 导出</span>
+                    <span class="badge">稳定运行</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-footer">
+              <span class="tag">
+                <span class="status-dot"></span>
+                智能根因分析开启
+              </span>
+              <span>RainaTest 正在自动聚类 12 个失败用例，预计 36 秒完成。</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 核心价值 / 产品能力 -->
+      <section id="features" class="section">
+        <div class="section-header">
+          <h2 class="section-title">产品能力</h2>
+          <p class="section-subtitle">
+            RainaTest 将用例管理、自动化执行、质量度量与团队协作融合在同一个平台，
+            从“写用例”到“看质量”形成闭环。
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="feature-card">
+            <div class="feature-icon">🧠</div>
+            <h3 class="feature-title">智能用例编排</h3>
+            <p class="feature-desc">
+              基于业务流程的语义理解，从 PRD / 接口文档中自动抽取测试场景，
+              帮助团队快速搭建第一版用例资产。
+            </p>
+            <div class="feature-meta">支持汉语业务描述 · 兼容现有用例模板</div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">⚙️</div>
+            <h3 class="feature-title">跨端自动化执行</h3>
+            <p class="feature-desc">
+              覆盖 Web、移动端、小程序与 API，统一调度引擎自动分配执行节点，
+              内置并发控制与资源限流。
+            </p>
+            <div class="feature-meta">可接入现有脚本 & 第三方 CI/CD 流水线</div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3 class="feature-title">质量可视化驾驶舱</h3>
+            <p class="feature-desc">
+              从版本、模块、需求维度多角度透视质量，管理者一眼看清
+              “当前版本是否可发”、“风险集中在哪”。
+            </p>
+            <div class="feature-meta">自定义指标面板 · 支持导出报表</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 客户案例 / 证言 -->
+      <section id="customers" class="section">
+        <div class="section-header">
+          <h2 class="section-title">客户与行业</h2>
+          <p class="section-subtitle">
+            RainaTest 已在互联网、金融、制造等行业落地，帮助测试团队在不增加人手的前提下，
+            支撑业务发布频率从“季度”升级到“周级”甚至“日级”。
+          </p>
+        </div>
+
+        <div class="testimonials">
+          <article class="quote-card">
+            <div class="quote-mark">“</div>
+            <p class="quote-text">
+              引入 RainaTest 半年后，我们的回归测试时长从 5 天缩短到 1.5 天，
+              同时线上故障率保持下降趋势。
+              对我们这样的传统企业来说，这是一次真正意义上的测试现代化。
+            </p>
+            <p class="quote-author">
+              —— 某制造集团测试总监 · 李晨
+            </p>
+          </article>
+
+          <aside class="logo-strip">
+            信赖 RainaTest 的团队（示例）：
+            <span class="logo-pill">星河支付 · 金融科技</span>
+            <span class="logo-pill">北辰云仓 · 智能制造</span>
+            <span class="logo-pill">云杉零售 · 新零售</span>
+            <span class="logo-pill">RouteOne · 跨境电商</span>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 底部 CTA -->
+      <section id="contact" class="section">
+        <div class="cta-footer">
+          <div>
+            <div class="cta-footer-text">
+              想在下一个大版本前，验证 RainaTest 是否适合你的团队？
+            </div>
+            <div class="cta-footer-sub">
+              我们提供 14 天 PoC 试点环境，配备专属交付顾问，与真实项目结合评估效果。
+            </div>
+          </div>
+          <div>
+            <button class="btn-primary" style="margin-right:8px;">预约产品顾问</button>
+            <button class="btn-ghost">发送需求说明邮件</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="about">
+      <span>© <span id="year"></span> RainaTest · 智能测试产品团队</span>
+      <span>
+        <a href="#">隐私政策</a> ·
+        <a href="#">信息安全白皮书</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    // 自动填充年份
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
